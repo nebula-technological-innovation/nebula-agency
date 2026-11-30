@@ -24,6 +24,11 @@ for (const file of files) {
     oldProductionClaims++;
     throw new Error('Unverified live-checkout claim in ' + file);
   }
+  if (file === 'landing-pages/revenue-catalog.html') {
+    assert.doesNotMatch(source, /<span class="badge">LIVE<\\/span>/i, 'release-held services must not carry LIVE badges');
+    assert.doesNotMatch(source, />Buy<\\/a>/i, 'release-held kits must not advertise direct purchase');
+    assert.doesNotMatch(source, /currently marketable/i, 'unverified readiness claim');
+  }
   for (const m of source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     let ld;
     try { ld = JSON.parse(m[1]); } catch { throw new Error('Invalid JSON-LD in ' + file); }
