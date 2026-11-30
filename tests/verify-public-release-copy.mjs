@@ -25,8 +25,8 @@ for (const file of files) {
     throw new Error('Unverified live-checkout claim in ' + file);
   }
   if (file === 'landing-pages/revenue-catalog.html') {
-    assert.doesNotMatch(source, /<span class="badge">LIVE<\\/span>/i, 'release-held services must not carry LIVE badges');
-    assert.doesNotMatch(source, />Buy<\\/a>/i, 'release-held kits must not advertise direct purchase');
+    assert.ok(!source.includes('<span class="badge">LIVE</span>'), 'release-held services must not carry LIVE badges');
+    assert.ok(!source.includes('>Buy</a>'), 'release-held kits must not advertise direct purchase');
     assert.doesNotMatch(source, /currently marketable/i, 'unverified readiness claim');
   }
   for (const m of source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
