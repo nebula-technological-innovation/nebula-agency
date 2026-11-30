@@ -36,13 +36,17 @@ const routes = [
   ...guides.map(name => ['/guides/' + name + '.html', 'guides/' + name + '.html'])
 ];
 
+const inquiryScript = fs.readFileSync(path.join(root, 'scripts/browser-inquiry-provenance.js'), 'utf8');
+if (/<\\/script/i.test(inquiryScript)) throw new Error('Unexpected script closure in inquiry helper');
 const sha256 = x => createHash('sha256').update(x).digest('hex');
 const pages = Object.create(null), manifest = [];
 for (const [route, relative] of routes) {
   const full = path.resolve(root, relative);
   if (!full.startsWith(root + path.sep) || !fs.statSync(full).isFile()) throw new Error('Unsafe/missing page: ' + relative);
   const original = fs.readFileSync(full, 'utf8');
-  const html = original.replaceAll('https://nebula-agency-sigma.vercel.app', 'https://nebularoe.com');
+  let html = original.replaceAll('https://nebula-agency-sigma.vercel.app', 'https://nebularoe.com');
+  if (!/<\\/body>/i.test(html)) throw new Error('Missing body close tag in ' + relative);
+  html = html.replace(/<\\/body>/i, '<script data-nebula-inquiry-source="v1">\\n' + inquiryScript + '\\n</script></body>');
   if (/(?:href\s*=\s*["']|href\s*:\s*["'])(?:https:\/\/(?:buy|book)\.stripe\.com\/|\/api\/go\?offer=)/i.test(html)) {
     throw new Error('Direct payment link still visible in ' + relative);
   }
