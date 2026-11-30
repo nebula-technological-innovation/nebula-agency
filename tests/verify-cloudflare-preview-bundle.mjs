@@ -22,6 +22,7 @@ for (const page of manifest.routes) {
   assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow',page.route);
   const html = await response.text();
   assert.ok(html.includes('<html'),page.route);
+  assert.ok(html.includes('data-nebula-inquiry-source="v1"'), 'missing click-only campaign provenance: ' + page.route);
   assert.ok(!/(?:href\s*=\s*["']|href\s*:\s*["'])(?:https:\/\/(?:book|buy)\.stripe\.com\/|\/api\/go\?offer=)/i.test(html),page.route);
   const head = await deployed.fetch(new Request(req.url,{method:'HEAD'}));
   assert.equal(head.status,200,page.route);
